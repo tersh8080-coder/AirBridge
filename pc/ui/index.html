@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AirBridge PC</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-root">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-dot"></div>
+        <div>
+          <div class="brand-title">AirBridge PC</div>
+          <div id="connSubtitle" class="brand-sub">Scanning Wi-Fi for your phone...</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span id="statusPill" class="pill offline">DISCONNECTED</span>
+        <button id="btnTopScan" class="btn btn-ghost">Scan Wi-Fi</button>
+        <button id="btnSwitchPhone" class="btn btn-ghost hidden">Switch Phone</button>
+        <button id="btnDisconnect" class="btn btn-danger hidden">Disconnect</button>
+      </div>
+    </header>
+
+    <!-- Live Incoming / Ongoing Call Banner -->
+    <div id="callBanner" class="call-banner hidden">
+      <div class="call-banner-info">
+        <span class="call-pulse"></span>
+        <div>
+          <div id="callBannerTitle" class="call-title">Incoming Call</div>
+          <div id="callBannerSub" class="call-sub">Caller Number</div>
+        </div>
+      </div>
+      <div class="call-banner-actions">
+        <button id="btnCallAnswer" class="btn btn-success">Answer</button>
+        <button id="btnCallSpeaker" class="btn btn-ghost">Speaker</button>
+        <button id="btnCallEnd" class="btn btn-danger">End / Reject</button>
+      </div>
+    </div>
+
+    <!-- Remote Control Pending Request Banner (Phone -> PC) -->
+    <div id="rdpPendingBanner" class="rdp-banner rdp-pending hidden">
+      <div class="call-banner-info">
+        <span class="rdp-dot"></span>
+        <div>
+          <div id="rdpPendingTitle" class="call-title">Phone Wants to Control This PC</div>
+          <div id="rdpPendingSub" class="call-sub">Device requesting screen &amp; mouse/keyboard access</div>
+        </div>
+      </div>
+      <div class="call-banner-actions">
+        <button id="btnRdpAllow" class="btn btn-success">Allow Control</button>
+        <button id="btnRdpDeny" class="btn btn-danger">Deny</button>
+      </div>
+    </div>
+
+    <!-- Remote Control Active Session Banner (Phone -> PC) -->
+    <div id="rdpActiveBanner" class="rdp-banner rdp-active hidden">
+      <div class="call-banner-info">
+        <span class="call-pulse"></span>
+        <div>
+          <div id="rdpActiveTitle" class="call-title">Remote Desktop Active</div>
+          <div id="rdpActiveSub" class="call-sub">Phone is viewing &amp; controlling your PC</div>
+        </div>
+      </div>
+      <div class="call-banner-actions">
+        <button id="btnRdpStopSession" class="btn btn-danger">Stop Control</button>
+      </div>
+    </div>
+
+    <!-- Discovery View (when not connected) -->
+    <section id="discoveryView" class="discovery-view">
+      <div class="discovery-hero">
+        <h1>Connect Your Phone on Wi-Fi</h1>
+        <p>Apne phone me <b>AirBridge</b> app kholein aur PC + Phone dono ko same Wi-Fi ya Hotspot se connect rakhein. Niche aapke phone ka naam aate hi <b>Connect</b> dabayein.</p>
+      </div>
+
+      <!-- PC Remote Desktop Info Card -->
+      <div class="rdp-host-card">
+        <div class="rdp-host-left">
+          <div class="rdp-host-badge">PHONE -&gt; PC REMOTE DESKTOP</div>
+          <div id="rdpHostAddr" class="rdp-host-addr">PC IP: Detecting... • Port: 47825</div>
+          <div class="rdp-host-note">Phone ke AirBridge app me <b>Control PC (Remote Desktop)</b> kholein — same Wi-Fi par PC auto dikhega, ya upar wala IP aur PIN daalein.</div>
+        </div>
+        <div class="rdp-host-right">
+          <div class="rdp-pin-box">
+            <span class="rdp-pin-lbl">REMOTE PIN</span>
+            <span id="rdpHostPin" class="rdp-pin-val">------</span>
+          </div>
+          <div class="rdp-host-btns">
+            <button id="btnRdpRotatePin" class="btn btn-sm btn-ghost">New PIN</button>
+            <button id="btnRdpToggle" class="btn btn-sm btn-success">Remote: ON</button>
+            <button id="btnRdpUnpairAll" class="btn btn-sm btn-danger">Reset Trusted</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="discovery-toolbar">
+        <div class="toolbar-left">
+          <button id="btnScanNow" class="btn btn-primary">Refresh &amp; Scan Wi-Fi</button>
+          <span id="pcNameBadge" class="muted-tag">PC: ...</span>
+        </div>
+        <form id="manualIpForm" class="manual-ip-form">
+          <input id="manualIpInput" type="text" placeholder="Manual IP (e.g. 192.168.1.45)" />
+          <button type="submit" class="btn btn-ghost">Connect IP</button>
+        </form>
+      </div>
+
+      <div id="deviceGrid" class="device-grid">
+        <div class="empty-card">Searching local network for AirBridge phones...</div>
+      </div>
+    </section>
+
+    <!-- Pairing Approval Modal -->
+    <div id="pairModal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <h2>Approve Connection on Phone</h2>
+        <p id="pairModalDesc" class="modal-sub">Apne phone par <b>ALLOW PC</b> par tap karein, ya phone par dikh raha 6-digit PIN niche daalein:</p>
+        <form id="pinForm" class="pin-form">
+          <input id="pinInput" type="text" maxlength="6" placeholder="6-digit PIN" autocomplete="off" />
+          <button type="submit" class="btn btn-primary">Verify PIN</button>
+        </form>
+        <div id="pairModalStatus" class="pair-status">Waiting for approval on phone...</div>
+        <button id="btnCancelPair" class="btn btn-ghost" style="width:100%;margin-top:10px;">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Connected Workspace -->
+    <section id="workspaceView" class="workspace-view hidden">
+      <!-- Navigation Tabs -->
+      <nav class="tabs-bar">
+        <button class="tab-btn active" data-tab="files">Drag &amp; Drop Files</button>
+        <button class="tab-btn" data-tab="calls">Calls, Contacts &amp; SMS</button>
+        <button class="tab-btn" data-tab="device">Device Manager</button>
+        <button class="tab-btn" data-tab="apps">Apps &amp; Notifications</button>
+        <div class="tabs-spacer"></div>
+        <div id="quickTelemetry" class="quick-telemetry">Battery --% • Storage --</div>
+      </nav>
+
+      <!-- TAB 1: DUAL-PANE DRAG & DROP FILE MANAGER -->
+      <div id="tab-files" class="tab-panel active">
+        <div class="dual-panes">
+          <!-- Left: Phone Storage -->
+          <div id="phonePane" class="file-pane drop-target">
+            <div class="pane-header">
+              <div>
+                <div class="pane-title">Phone Storage</div>
+                <div id="phonePathText" class="pane-path">Internal Storage</div>
+              </div>
+              <div class="pane-actions">
+                <button id="btnPhoneUp" class="btn btn-sm btn-ghost">Up</button>
+                <button id="btnPhoneMkdir" class="btn btn-sm btn-ghost">+ Folder</button>
+                <button id="btnPhoneUploadPicker" class="btn btn-sm btn-primary">Upload Files</button>
+                <input id="hiddenFileInput" type="file" multiple class="hidden" />
+              </div>
+            </div>
+            <div id="phoneShortcuts" class="shortcut-bar"></div>
+            <div class="drop-hint-strip">Drag files from PC pane or Windows Explorer here to send to Phone</div>
+            <div id="phoneFileList" class="file-list"></div>
+          </div>
+
+          <!-- Right: PC Storage -->
+          <div id="pcPane" class="file-pane drop-target">
+            <div class="pane-header">
+              <div>
+                <div class="pane-title">PC Folders</div>
+                <div id="pcPathText" class="pane-path">Desktop</div>
+              </div>
+              <div class="pane-actions">
+                <button id="btnPcUp" class="btn btn-sm btn-ghost">Up</button>
+                <button id="btnPcMkdir" class="btn btn-sm btn-ghost">+ Folder</button>
+                <button id="btnPcOpenExplorer" class="btn btn-sm btn-ghost">Open Folder</button>
+              </div>
+            </div>
+            <div id="pcShortcuts" class="shortcut-bar"></div>
+            <div class="drop-hint-strip">Drag files from Phone pane here to save directly to PC</div>
+            <div id="pcFileList" class="file-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: CALLS, CONTACTS & SMS -->
+      <div id="tab-calls" class="tab-panel">
+        <div class="three-col-grid">
+          <!-- Dialer & Call Logs -->
+          <div class="card">
+            <div class="card-title">Dialer &amp; Call Control</div>
+            <div class="info-note">Dial, Answer, End &amp; Speakerphone control PC se hota hai (live cellular call voice phone/Bluetooth par rehti hai).</div>
+            <div class="dial-input-row">
+              <input id="dialNumberInput" type="text" placeholder="Enter phone number..." />
+              <button id="btnDialNow" class="btn btn-success">Call</button>
+            </div>
+            <div id="dialPad" class="dial-pad"></div>
+            <div class="card-subtitle" style="margin-top:12px;">Recent Call History <button id="btnRefreshCalls" class="mini-link">Refresh</button></div>
+            <div id="callLogList" class="scroll-list"></div>
+          </div>
+
+          <!-- Contacts -->
+          <div class="card">
+            <div class="card-title">Phone Contacts <button id="btnRefreshContacts" class="mini-link">Refresh</button></div>
+            <input id="contactSearchInput" type="text" class="search-box" placeholder="Search name or number..." />
+            <div id="contactsList" class="scroll-list"></div>
+          </div>
+
+          <!-- SMS -->
+          <div class="card">
+            <div class="card-title">SMS Messages <button id="btnRefreshSms" class="mini-link">Refresh</button></div>
+            <form id="smsForm" class="sms-form">
+              <input id="smsToInput" type="text" placeholder="To number..." />
+              <div class="sms-send-row">
+                <input id="smsBodyInput" type="text" placeholder="Type SMS message..." />
+                <button type="submit" class="btn btn-primary btn-sm">Send</button>
+              </div>
+            </form>
+            <div id="smsList" class="scroll-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: DEVICE MANAGER -->
+      <div id="tab-device" class="tab-panel">
+        <div class="device-grid-layout">
+          <div class="card">
+            <div class="card-title">Phone Telemetry</div>
+            <div id="telemetryStats" class="stats-grid"></div>
+            <div class="card-subtitle" style="margin-top:12px;">Permissions on Phone</div>
+            <div id="permBadges" class="perm-badges"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Remote Controls &amp; Find Phone</div>
+            <div class="btn-row">
+              <button id="btnRingStart" class="btn btn-primary">Ring Phone Loudly</button>
+              <button id="btnRingStop" class="btn btn-danger">Stop Ring</button>
+            </div>
+            <div class="card-subtitle" style="margin-top:12px;">Ringer Mode</div>
+            <div class="btn-row">
+              <button class="btn btn-ghost media-btn" data-action="ringer_normal">Normal</button>
+              <button class="btn btn-ghost media-btn" data-action="ringer_vibrate">Vibrate</button>
+              <button class="btn btn-ghost media-btn" data-action="ringer_silent">Silent</button>
+            </div>
+            <div class="card-subtitle" style="margin-top:12px;">Media Playback</div>
+            <div class="btn-row">
+              <button class="btn btn-ghost media-btn" data-action="prev">Prev</button>
+              <button class="btn btn-primary media-btn" data-action="play_pause">Play / Pause</button>
+              <button class="btn btn-ghost media-btn" data-action="next">Next</button>
+            </div>
+            <div class="card-subtitle" style="margin-top:12px;">Volume Sliders</div>
+            <div class="slider-group">
+              <label>Media <input id="volMusic" type="range" min="0" max="15" value="8" /></label>
+              <label>Ring <input id="volRing" type="range" min="0" max="15" value="5" /></label>
+              <label>Alarm <input id="volAlarm" type="range" min="0" max="15" value="5" /></label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Clipboard Sync &amp; Open Link</div>
+            <div class="btn-row">
+              <button id="btnClipPush" class="btn btn-primary">Send PC Clipboard -&gt; Phone</button>
+              <button id="btnClipPull" class="btn btn-ghost">Get Phone Clipboard -&gt; PC</button>
+            </div>
+            <textarea id="clipPreviewBox" class="clip-box" rows="4" placeholder="Synced clipboard text appears here..."></textarea>
+            <div class="card-subtitle" style="margin-top:12px;">Open URL in Phone Browser</div>
+            <form id="openUrlForm" class="dial-input-row">
+              <input id="openUrlInput" type="text" placeholder="https://example.com" />
+              <button type="submit" class="btn btn-ghost">Open</button>
+            </form>
+            <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="btnForgetPhone" class="btn btn-danger btn-sm">Unpair / Forget This Phone</button>
+              <button id="btnRdpToggle2" class="btn btn-sm btn-ghost">Remote Control: ON</button>
+            </div>
+            <div id="rdpWorkspaceStatus" class="info-note" style="margin-top:10px;margin-bottom:0;">Phone -&gt; PC Remote PIN: ------ • Port: 47825</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: APPS & NOTIFICATIONS -->
+      <div id="tab-apps" class="tab-panel">
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="card-title">Live Phone Notifications <button id="btnRefreshNotifs" class="mini-link">Refresh</button></div>
+            <div id="notifHint" class="info-note hidden">Phone app me "Enable Notification Mirroring" on karne par WhatsApp aur sab notifications yahan dikhengi.</div>
+            <div id="notifList" class="scroll-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Installed Phone Apps <button id="btnRefreshApps" class="mini-link">Refresh</button></div>
+            <input id="appSearchInput" type="text" class="search-box" placeholder="Search app to launch on phone..." />
+            <div id="appsList" class="apps-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- File Preview Modal -->
+    <div id="previewModal" class="modal-backdrop hidden">
+      <div class="modal-card modal-wide">
+        <div class="pane-header" style="margin-bottom:10px;">
+          <div id="previewTitle" class="pane-title">Preview</div>
+          <button id="btnClosePreview" class="btn btn-sm btn-ghost">Close</button>
+        </div>
+        <div id="previewBody" class="preview-body"></div>
+      </div>
+    </div>
+
+    <!-- Transfer Progress & Toast Bar -->
+    <footer class="status-footer">
+      <div id="xferBarWrap" class="xfer-wrap hidden">
+        <span id="xferLabel">Transferring...</span>
+        <div class="xfer-track"><div id="xferFill" class="xfer-fill"></div></div>
+        <span id="xferPct">0%</span>
+      </div>
+      <div id="toastMsg" class="toast-msg">Ready</div>
+    </footer>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

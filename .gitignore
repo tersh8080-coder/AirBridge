@@ -1,0 +1,22 @@
+# Android build artifacts & signing keys
+android/build/
+*.keystore
+*.jks
+*.idsig
+*.dex
+*.class
+
+# PC build intermediates
+pc/dist/
+pc/*.res
+pc/*.o
+__pycache__/
+*.pyc
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+.vscode/
+.idea/

@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rdpRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#060911"
+    android:keepScreenOn="true">
+
+    <!-- Full-screen PC desktop canvas -->
+    <com.airbridge.companion.RemoteCanvasView
+        android:id="@+id/remoteCanvas"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Top compact status pill -->
+    <LinearLayout
+        android:id="@+id/topHudPill"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_margin="10dp"
+        android:background="#B00F172A"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="10dp"
+        android:paddingTop="5dp"
+        android:paddingRight="10dp"
+        android:paddingBottom="5dp">
+
+        <TextView
+            android:id="@+id/rdpHudText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Connecting..."
+            android:textColor="#E2E8F0"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnHudHide"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:padding="2dp"
+            android:text="Hide"
+            android:textColor="#38BDF8"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <!-- Bottom docked toolbars (Mouse Bar + Shortcut Keys Bar) -->
+    <LinearLayout
+        android:id="@+id/bottomBarsContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="vertical">
+
+        <!-- Quick Mouse Thumb Bar -->
+        <HorizontalScrollView
+            android:id="@+id/mouseThumbBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#CC0B1120"
+            android:scrollbars="none"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:padding="6dp">
+
+                <Button
+                    android:id="@+id/btnMouseLeft"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:layout_marginRight="6dp"
+                    android:background="#1E293B"
+                    android:paddingLeft="10dp"
+                    android:paddingRight="10dp"
+                    android:text="L-Click"
+                    android:textColor="#F8FAFC"
+                    android:textSize="11sp" />
+
+                <Button
+                    android:id="@+id/btnMouseDbl"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:layout_marginRight="6dp"
+                    android:background="#1E293B"
+                    android:paddingLeft="10dp"
+                    android:paddingRight="10dp"
+                    android:text="Dbl-Click"
+                    android:textColor="#F8FAFC"
+                    android:textSize="11sp" />
+
+                <Button
+                    android:id="@+id/btnMouseHold"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:layout_marginRight="6dp"
+                    android:background="#1E293B"
+                    android:paddingLeft="10dp"
+                    android:paddingRight="10dp"
+                    android:text="Hold Drag"
+                    android:textColor="#93C5FD"
+                    android:textSize="11sp" />
+
+                <Button
+                    android:id="@+id/btnMouseRight"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:layout_marginRight="6dp"
+                    android:background="#1E293B"
+                    android:paddingLeft="10dp"
+                    android:paddingRight="10dp"
+                    android:text="R-Click"
+                    android:textColor="#F8FAFC"
+                    android:textSize="11sp" />
+
+                <Button
+                    android:id="@+id/btnScrollUp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:layout_marginRight="6dp"
+                    android:background="#1E293B"
+                    android:paddingLeft="10dp"
+                    android:paddingRight="10dp"
+                    android:text="Scroll Up"
+                    android:textColor="#CBD5E1"
+                    android:textSize="11sp" />
+
+                <Button
+                    android:id="@+id/btnScrollDown"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:layout_marginRight="6dp"
+                    android:background="#1E293B"
+                    android:paddingLeft="10dp"
+                    android:paddingRight="10dp"
+                    android:text="Scroll Down"
+                    android:textColor="#CBD5E1"
+                    android:textSize="11sp" />
+
+                <Button
+                    android:id="@+id/btnZoomReset"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:background="#1E293B"
+                    android:paddingLeft="10dp"
+                    android:paddingRight="10dp"
+                    android:text="1:1 Zoom"
+                    android:textColor="#38BDF8"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <!-- Shortcut Keys Bar -->
+        <HorizontalScrollView
+            android:id="@+id/shortcutKeysBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#D90B1120"
+            android:scrollbars="none"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/shortcutKeysRow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:padding="6dp" />
+        </HorizontalScrollView>
+    </LinearLayout>
+
+    <!-- Expandable Control Dock -->
+    <ScrollView
+        android:id="@+id/controlDock"
+        android:layout_width="225dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_margin="12dp"
+        android:background="#E60F172A"
+        android:padding="10dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingBottom="8dp"
+                android:text="AIRBRIDGE REMOTE"
+                android:textColor="#38BDF8"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnToggleInputMode"
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:layout_marginBottom="6dp"
+                android:background="#2563EB"
+                android:text="Mode: Trackpad"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnToggleKeyboard"
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:layout_marginBottom="6dp"
+                android:background="#1E293B"
+                android:text="Keyboard"
+                android:textColor="#F8FAFC"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnToggleKeysBar"
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:layout_marginBottom="6dp"
+                android:background="#1E293B"
+                android:text="PC Shortcut Keys"
+                android:textColor="#F8FAFC"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnToggleMouseBar"
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:layout_marginBottom="6dp"
+                android:background="#1E293B"
+                android:text="Mouse Thumb Bar"
+                android:textColor="#F8FAFC"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnQuickType"
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:layout_marginBottom="6dp"
+                android:background="#1E293B"
+                android:text="Type / Paste Text"
+                android:textColor="#F8FAFC"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnRotateScreen"
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:layout_marginBottom="6dp"
+                android:background="#1E293B"
+                android:text="Rotate Screen"
+                android:textColor="#F8FAFC"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnPcActions"
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:layout_marginBottom="6dp"
+                android:background="#1E293B"
+                android:text="PC Actions &amp; Clipboard"
+                android:textColor="#F8FAFC"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnStreamSettings"
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:layout_marginBottom="8dp"
+                android:background="#1E293B"
+                android:text="Display &amp; Quality"
+                android:textColor="#F8FAFC"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnDisconnectRdp"
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:background="#DC2626"
+                android:text="Disconnect"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Draggable Floating Menu Pill (like AnyDesk bubble) -->
+    <TextView
+        android:id="@+id/fabMenu"
+        android:layout_width="50dp"
+        android:layout_height="50dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="72dp"
+        android:background="#CC2563EB"
+        android:elevation="8dp"
+        android:gravity="center"
+        android:text="MENU"
+        android:textColor="#FFFFFF"
+        android:textSize="11sp"
+        android:textStyle="bold" />
+
+</FrameLayout>
